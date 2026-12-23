@@ -435,18 +435,18 @@ class UrodyApp:
         if self.flash_message:
             self._inline_banner(self.page_container, self.flash_message)
             self.flash_message = ''
-        hero_panel = RoundedPanel(self.page_container, bg_color=GREEN_DARK, outer_bg=BG, padding=25, radius=24)
+        hero_panel = RoundedPanel(self.page_container, bg_color='#EEEAFE', outer_bg=BG, padding=25, radius=24)
         hero_panel.pack(fill='x', pady=(0, 25))
         hero = hero_panel.content
-        hero_left = tk.Frame(hero, bg=GREEN_DARK)
+        hero_left = tk.Frame(hero, bg='#EEEAFE')
         hero_left.pack(side='left', fill='both', expand=True)
-        hero_caption = tk.Label(hero_left, text='TWÓJ CZAS. TWOJE PIĘKNO.', font=('Arial', 9, 'bold'), bg=GREEN_DARK, fg=GOLD)
+        hero_caption = tk.Label(hero_left, text='TWÓJ CZAS. TWOJE PIĘKNO.', font=('Arial', 9, 'bold'), bg='#EEEAFE', fg=GREEN)
         hero_caption.pack(anchor='w', pady=(0, 9))
         tk.Label(hero_left,
             text='Zasługujesz na chwilę\npełną relaksu.',
             font=('Georgia', 21, 'bold'),
-            bg=GREEN_DARK,
-            fg=WHITE,
+            bg='#EEEAFE',
+            fg='#30265F',
             justify='left').pack(anchor='w')
         appointment, storage_error = self._next_appointment()
         if storage_error:
@@ -457,13 +457,13 @@ class UrodyApp:
             services = ', '.join((item.get('name', 'Usługa') for item in appointment['services'] if isinstance(item, dict)))
             end_time = appointment['start'] + timedelta(minutes=appointment['data'].get('total_duration', 0))
             appointment_text = f"{appointment['start']:%d.%m.%Y}  ·  {appointment['start']:%H:%M}–{end_time:%H:%M}\n{services}  ·  {appointment['data'].get('total_price', 0)} PLN"
-        appointment_panel = RoundedPanel(hero, bg_color='#6045CC', outer_bg=GREEN_DARK, padding=17, radius=18, width=320)
+        appointment_panel = RoundedPanel(hero, bg_color='#5B46C7', outer_bg='#EEEAFE', padding=17, radius=18, width=320)
         appointment_panel.pack(side='right', padx=(20, 0), fill='y')
         appointment_box = appointment_panel.content
         tk.Label(appointment_box,
             text='NAJBLIŻSZA WIZYTA',
             font=('Arial', 8, 'bold'),
-            bg='#6045CC',
+            bg='#5B46C7',
             fg=GOLD).pack(anchor='w',
             pady=(0, 8))
         tk.Label(appointment_box,
@@ -479,7 +479,7 @@ class UrodyApp:
             command=lambda: self.show_page('planner'),
             bg_color=GOLD,
             fg_color=GREEN_DARK,
-            hover_color='#9A86F2',
+            hover_color='#7968D7',
             height=40,
             font=('Arial', 9, 'bold')).pack(anchor='w')
         section = tk.Frame(self.page_container, bg=BG)
@@ -497,29 +497,27 @@ class UrodyApp:
         for column in range(3):
             actions.grid_columnconfigure(column, weight=1, uniform='home_cards')
         for index, (page, image_name, title, description) in enumerate(action_items):
-            item_panel = RoundedPanel(actions, bg_color=WHITE, outer_bg=BG, padding=15, radius=21)
+            item_panel = RoundedPanel(actions, bg_color=WHITE, outer_bg=BG, padding=16, radius=19)
             item_panel.grid(row=index // 3, column=index % 3, sticky='nsew', padx=6, pady=6)
             item = item_panel.content
-            image = self._load_image(image_name, max_width=112, max_height=112)
+            body = tk.Frame(item, bg=WHITE)
+            body.pack(fill='both', expand=True)
+            image = self._load_image(image_name, max_width=142, max_height=142)
             if image is not None:
                 self.image_refs[page] = image
-                tk.Label(item, image=image, bg=WHITE).pack(anchor='w', pady=(0, 10))
-            tk.Label(item, text=title, font=('Arial', 11, 'bold'), bg=WHITE, fg=GREEN).pack(anchor='w')
-            tk.Label(item,
-                text=description,
-                font=('Arial', 9),
-                bg=WHITE,
-                fg=MUTED,
-                wraplength=190,
-                justify='left').pack(anchor='w',
-                pady=(5, 13))
-            RoundedButton(item,
+                tk.Label(body, image=image, bg=WHITE).pack(side='left', padx=(0, 16))
+            details = tk.Frame(body, bg=WHITE)
+            details.pack(side='left', fill='both', expand=True, pady=4)
+            tk.Label(details, text=title, font=('Arial', 12, 'bold'),
+                     bg=WHITE, fg=TEXT).pack(anchor='w')
+            tk.Label(details, text=description, font=('Arial', 9),
+                     bg=WHITE, fg=MUTED, wraplength=220,
+                     justify='left').pack(anchor='w', pady=(7, 12))
+            RoundedButton(details,
                 text='Otwórz  →',
                 command=lambda selected=page: self.show_page(selected),
-                bg_color=SAGE,
-                fg_color=GREEN,
-                hover_color='#D9E2D8',
-                height=36,
+                bg_color=SAGE, fg_color=GREEN,
+                hover_color='#E4DEFF', height=35,
                 font=('Arial', 9, 'bold')).pack(anchor='w')
 
     def _next_appointment(self):
@@ -603,7 +601,7 @@ class UrodyApp:
         tk.Label(row, text=str(len(appointments)), font=('Georgia', 25, 'bold'),
             bg=GREEN_DARK, fg=WHITE).pack(side='left')
         tk.Label(row, text='zapisanych wizyt', font=('Arial', 10),
-            bg=GREEN_DARK, fg='#EDE9FF').pack(side='left', padx=10, pady=(8, 0))
+            bg=GREEN_DARK, fg='#F1EEFF').pack(side='left', padx=10, pady=(8, 0))
         RoundedButton(row, text='Zaplanuj kolejną  →', command=lambda: self.show_page('planner'),
             bg_color=GOLD, fg_color=GREEN_DARK, hover_color='#D6B982', height=38,
             font=('Arial', 9, 'bold')).pack(side='right')
