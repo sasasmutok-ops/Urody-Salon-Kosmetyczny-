@@ -9,19 +9,19 @@ from calculator import open_calculator
 from modules.appointment_logic import load_appointments
 from modules.appointment_planner import AppointmentPlanner
 from services import SERVICES
-BG = '#F4F2EC'
-GREEN = '#243D32'
-GREEN_DARK = '#172B23'
-TEXT = '#25352D'
-MUTED = '#7B827B'
+BG = '#F7F7FB'
+GREEN = '#6C4CE3'
+GREEN_DARK = '#4F35B5'
+TEXT = '#252333'
+MUTED = '#777487'
 WHITE = '#FFFFFF'
-BORDER = '#E7E4DA'
-GOLD = '#C5A46D'
-SAGE = '#E8EDE6'
-SUCCESS_BG = '#EAF3EA'
-SUCCESS_FG = '#326B45'
-ERROR_BG = '#FCECEC'
-ERROR_FG = '#9B3D4A'
+BORDER = '#E9E7F1'
+GOLD = '#8064E8'
+SAGE = '#F0EDFF'
+SUCCESS_BG = '#EAF6EF'
+SUCCESS_FG = '#287A4B'
+ERROR_BG = '#FFF0F1'
+ERROR_FG = '#B33E55'
 
 class RoundedButton(tk.Canvas):
     """A small rounded button made with a Canvas."""
@@ -203,54 +203,108 @@ class UrodyApp:
         update_clock()
 
     def create_header(self):
-        header = tk.Frame(self.root, bg=GREEN, height=86)
+        """Create a clean Booksy-inspired top bar."""
+        header = tk.Frame(self.root, bg=WHITE, height=76,
+                          highlightbackground=BORDER, highlightthickness=1)
         header.pack(fill='x')
         header.pack_propagate(False)
-        brand = tk.Frame(header, bg=GREEN, cursor='hand2')
-        brand.pack(side='left', padx=30, pady=13)
-        brand_title = tk.Label(brand, text='URODY', font=('Georgia', 27, 'bold'), bg=GREEN, fg=WHITE, cursor='hand2')
-        brand_title.pack(anchor='w')
-        brand_subtitle = tk.Label(brand,
-            text='BEAUTY  •  CARE  •  RELAX',
-            font=('Arial', 8, 'bold'),
-            bg=GREEN,
-            fg='#D7C9A9',
-            cursor='hand2')
-        brand_subtitle.pack(anchor='w', pady=(0, 0))
-        brand.bind('<Button-1>', lambda _event: self.show_page('home'))
-        brand_title.bind('<Button-1>', lambda _event: self.show_page('home'))
-        brand_subtitle.bind('<Button-1>', lambda _event: self.show_page('home'))
-        right_side = tk.Frame(header, bg=GREEN)
-        right_side.pack(side='right', padx=30)
-        tk.Label(right_side,
-            text='YOUR MOMENT OF BEAUTY',
-            font=('Arial', 9, 'bold'),
-            bg=GREEN,
-            fg='#D8E0D8').pack(side='left',
-            padx=(0, 18))
-        self.clock_label = tk.Label(right_side, text='', font=('Arial', 10, 'bold'), bg=GREEN, fg='#E8D9B9', padx=0, pady=0)
-        self.clock_label.pack(side='left')
+
+        left = tk.Frame(header, bg=WHITE)
+        left.pack(side='left', padx=30, fill='y')
+        tk.Label(left, text='Witaj w URODY', font=('Arial', 17, 'bold'),
+                 bg=WHITE, fg=TEXT).pack(anchor='w', pady=(15, 0))
+        tk.Label(left, text='Znajdź chwilę tylko dla siebie',
+                 font=('Arial', 9), bg=WHITE, fg=MUTED).pack(anchor='w')
+
+        right = tk.Frame(header, bg=WHITE)
+        right.pack(side='right', padx=26)
+        self.clock_label = tk.Label(
+            right, text='', font=('Arial', 10, 'bold'),
+            bg=WHITE, fg=MUTED, padx=8
+        )
+        self.clock_label.pack(side='left', padx=(0, 12))
+        RoundedButton(
+            right, text='＋  Zarezerwuj wizytę',
+            command=lambda: self.show_page('planner'),
+            bg_color=GREEN, fg_color=WHITE,
+            hover_color=GREEN_DARK, height=40,
+            font=('Arial', 9, 'bold')
+        ).pack(side='left')
         self._start_header_clock()
 
     def create_shell(self):
-        """Create the main content area without the empty left sidebar."""
+        """Create the persistent navigation sidebar and scrollable page area."""
         shell = tk.Frame(self.root, bg=BG)
         shell.pack(fill='both', expand=True)
 
-        self.page_area = tk.Frame(shell, bg=BG)
-        self.page_area.pack(fill='both', expand=True)
+        sidebar = tk.Frame(
+            shell, bg=WHITE, width=224,
+            highlightbackground=BORDER, highlightthickness=1
+        )
+        sidebar.pack(side='left', fill='y')
+        sidebar.pack_propagate(False)
 
-        self.page_canvas = tk.Canvas(self.page_area, bg=BG, highlightthickness=0)
+        brand = tk.Frame(sidebar, bg=WHITE)
+        brand.pack(fill='x', padx=22, pady=(25, 30))
+        tk.Label(brand, text='urody.', font=('Arial', 27, 'bold'),
+                 bg=WHITE, fg=GREEN).pack(anchor='w')
+        tk.Label(brand, text='BEAUTY & WELLNESS',
+                 font=('Arial', 8, 'bold'), bg=WHITE,
+                 fg=MUTED).pack(anchor='w', pady=(1, 0))
+
+        tk.Label(sidebar, text='MENU', font=('Arial', 8, 'bold'),
+                 bg=WHITE, fg=MUTED).pack(anchor='w', padx=24, pady=(0, 10))
+
+        nav_items = (
+            ('home', '⌂', 'Strona główna'),
+            ('services', '✦', 'Usługi'),
+            ('planner', '＋', 'Rezerwacja'),
+            ('appointments', '▤', 'Moje wizyty'),
+            ('calculator', '◈', 'Kalkulator cen'),
+            ('guide', '♡', 'Poradnik'),
+            ('about', 'ⓘ', 'O salonie'),
+        )
+        self.nav_buttons = {}
+        for page, symbol, label in nav_items:
+            button = tk.Button(
+                sidebar, text=f'  {symbol}     {label}',
+                command=lambda selected=page: self.show_page(selected),
+                font=('Arial', 10, 'bold'),
+                bg=WHITE, fg=TEXT,
+                activebackground=SAGE, activeforeground=GREEN,
+                anchor='w', bd=0, relief='flat',
+                padx=17, pady=12, cursor='hand2'
+            )
+            button.pack(fill='x', padx=12, pady=2)
+            self.nav_buttons[page] = button
+
+        spacer = tk.Frame(sidebar, bg=WHITE)
+        spacer.pack(fill='both', expand=True)
+        tk.Frame(sidebar, bg=BORDER, height=1).pack(fill='x', padx=18, pady=(0, 12))
+        tk.Label(sidebar, text='URODY BEAUTY STUDIO',
+                 font=('Arial', 8, 'bold'), bg=WHITE,
+                 fg=MUTED).pack(anchor='w', padx=24, pady=(0, 6))
+        tk.Label(sidebar, text='Twoje piękno. Twój czas.',
+                 font=('Arial', 8), bg=WHITE,
+                 fg=MUTED).pack(anchor='w', padx=24, pady=(0, 20))
+
+        self.page_area = tk.Frame(shell, bg=BG)
+        self.page_area.pack(side='left', fill='both', expand=True)
+
+        self.page_canvas = tk.Canvas(
+            self.page_area, bg=BG, highlightthickness=0
+        )
         self.page_scrollbar = ttk.Scrollbar(
-            self.page_area,
-            orient='vertical',
+            self.page_area, orient='vertical',
             command=self.page_canvas.yview
         )
         self.page_canvas.configure(yscrollcommand=self.page_scrollbar.set)
         self.page_scrollbar.pack(side='right', fill='y')
         self.page_canvas.pack(side='left', fill='both', expand=True)
 
-        self.page_container = tk.Frame(self.page_canvas, bg=BG, padx=34, pady=28)
+        self.page_container = tk.Frame(
+            self.page_canvas, bg=BG, padx=32, pady=28
+        )
         self.page_window = self.page_canvas.create_window(
             (0, 0), window=self.page_container, anchor='nw'
         )
@@ -279,7 +333,13 @@ class UrodyApp:
     def _set_navigation_state(self):
         for page, button in self.nav_buttons.items():
             selected = page == self.current_page
-            button.configure(bg=WHITE, fg=GREEN if selected else TEXT, font=('Arial', 10, 'bold' if selected else 'normal'))
+            button.configure(
+                bg=GREEN if selected else WHITE,
+                fg=WHITE if selected else TEXT,
+                font=('Arial', 10, 'bold' if selected else 'normal'),
+                activebackground=GREEN if selected else SAGE,
+                activeforeground=WHITE if selected else GREEN
+            )
 
     def _clear_page(self):
         for child in self.page_container.winfo_children():
@@ -397,13 +457,13 @@ class UrodyApp:
             services = ', '.join((item.get('name', 'Usługa') for item in appointment['services'] if isinstance(item, dict)))
             end_time = appointment['start'] + timedelta(minutes=appointment['data'].get('total_duration', 0))
             appointment_text = f"{appointment['start']:%d.%m.%Y}  ·  {appointment['start']:%H:%M}–{end_time:%H:%M}\n{services}  ·  {appointment['data'].get('total_price', 0)} PLN"
-        appointment_panel = RoundedPanel(hero, bg_color='#314A3E', outer_bg=GREEN_DARK, padding=17, radius=18, width=320)
+        appointment_panel = RoundedPanel(hero, bg_color='#6045CC', outer_bg=GREEN_DARK, padding=17, radius=18, width=320)
         appointment_panel.pack(side='right', padx=(20, 0), fill='y')
         appointment_box = appointment_panel.content
         tk.Label(appointment_box,
             text='NAJBLIŻSZA WIZYTA',
             font=('Arial', 8, 'bold'),
-            bg='#314A3E',
+            bg='#6045CC',
             fg=GOLD).pack(anchor='w',
             pady=(0, 8))
         tk.Label(appointment_box,
@@ -419,7 +479,7 @@ class UrodyApp:
             command=lambda: self.show_page('planner'),
             bg_color=GOLD,
             fg_color=GREEN_DARK,
-            hover_color='#D6B982',
+            hover_color='#9A86F2',
             height=40,
             font=('Arial', 9, 'bold')).pack(anchor='w')
         section = tk.Frame(self.page_container, bg=BG)
@@ -543,7 +603,7 @@ class UrodyApp:
         tk.Label(row, text=str(len(appointments)), font=('Georgia', 25, 'bold'),
             bg=GREEN_DARK, fg=WHITE).pack(side='left')
         tk.Label(row, text='zapisanych wizyt', font=('Arial', 10),
-            bg=GREEN_DARK, fg='#DCE5DC').pack(side='left', padx=10, pady=(8, 0))
+            bg=GREEN_DARK, fg='#EDE9FF').pack(side='left', padx=10, pady=(8, 0))
         RoundedButton(row, text='Zaplanuj kolejną  →', command=lambda: self.show_page('planner'),
             bg_color=GOLD, fg_color=GREEN_DARK, hover_color='#D6B982', height=38,
             font=('Arial', 9, 'bold')).pack(side='right')
