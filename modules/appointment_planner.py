@@ -27,10 +27,10 @@ BORDER = "#E9E7F1"
 SAGE = "#F0EDFF"
 GOLD = "#8064E8"
 
-SUCCESS_BG = "#EAF3EA"
-SUCCESS_FG = "#326B45"
-ERROR_BG = "#FCECEC"
-ERROR_FG = "#9B3D4A"
+SUCCESS_BG = "#EAF6EF"
+SUCCESS_FG = "#287A4B"
+ERROR_BG = "#FFF0F1"
+ERROR_FG = "#B33E55"
 
 MONTH_NAMES = (
     "Styczeń", "Luty", "Marzec", "Kwiecień",
@@ -73,25 +73,50 @@ class AppointmentPlanner:
 
     def _build_page(self):
         title_row = tk.Frame(self.frame, bg=BG)
-        title_row.pack(fill="x", pady=(0, 18))
+        title_row.pack(fill="x", pady=(0, 12))
 
+        heading = tk.Frame(title_row, bg=BG)
+        heading.pack(side="left", fill="x", expand=True)
         tk.Label(
-            title_row,
-            text="Zaplanuj wizytę",
-            font=("Arial", 24, "bold"),
+            heading,
+            text="Zarezerwuj swoją wizytę",
+            font=("Arial", 23, "bold"),
             bg=BG,
             fg=TEXT,
-        ).pack(side="left")
+        ).pack(anchor="w")
+        tk.Label(
+            heading,
+            text="Wybierz zabiegi, dogodny termin i potwierdź rezerwację.",
+            font=("Arial", 9),
+            bg=BG,
+            fg=MUTED,
+        ).pack(anchor="w", pady=(4, 0))
 
         tk.Label(
             title_row,
-            text="Pon–Pt  ·  09:00–18:00",
-            font=("Arial", 10, "bold"),
+            text="●  PON–PT     09:00–18:00",
+            font=("Arial", 9, "bold"),
             bg=SAGE,
             fg=GREEN,
             padx=14,
-            pady=9,
-        ).pack(side="right")
+            pady=10,
+        ).pack(side="right", anchor="center")
+
+        steps = tk.Frame(self.frame, bg=BG)
+        steps.pack(fill="x", pady=(0, 16))
+        for index, (number, label) in enumerate((
+            ("1", "Wybierz usługę"),
+            ("2", "Wybierz termin"),
+            ("3", "Potwierdź wizytę"),
+        )):
+            step = tk.Frame(steps, bg=WHITE, highlightbackground=BORDER,
+                            highlightthickness=1, padx=12, pady=9)
+            step.pack(side="left", fill="x", expand=True,
+                      padx=(0 if index == 0 else 6, 6 if index < 2 else 0))
+            tk.Label(step, text=number, font=("Arial", 9, "bold"),
+                     bg=SAGE, fg=GREEN, width=2, pady=3).pack(side="left")
+            tk.Label(step, text=label, font=("Arial", 9, "bold"),
+                     bg=WHITE, fg=TEXT).pack(side="left", padx=(9, 0))
 
         columns = tk.Frame(self.frame, bg=BG)
         columns.pack(fill="both", expand=True)
@@ -553,15 +578,15 @@ class AppointmentPlanner:
                 command=lambda chosen=candidate_time:
                 self._select_time(chosen),
                 font=("Arial", 9, "bold"),
-                bg=GREEN if selected else SAGE,
+                bg=GREEN if selected else "#F4F1FF",
                 fg=WHITE if selected else GREEN,
                 activebackground=GREEN_DARK,
                 activeforeground=WHITE,
                 highlightbackground=BORDER,
                 highlightthickness=1,
                 bd=0,
-                padx=5,
-                pady=7,
+                padx=8,
+                pady=9,
                 cursor="hand2",
             )
 
