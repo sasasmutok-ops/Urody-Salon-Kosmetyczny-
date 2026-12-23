@@ -7,15 +7,15 @@ from services import SERVICES
 
 
 # Modern Urody color palette
-BG = "#F5F5F0"
-GREEN = "#34483D"
-GREEN_DARK = "#26372F"
-TEXT = "#26332C"
-MUTED = "#747B73"
+BG = "#F7F7FB"
+GREEN = "#6C4CE3"
+GREEN_DARK = "#4F35B5"
+TEXT = "#252333"
+MUTED = "#777487"
 WHITE = "#FFFFFF"
-BORDER = "#E1E5DD"
-SAGE = "#E9EEE8"
-GOLD = "#B49A70"
+BORDER = "#E9E7F1"
+SAGE = "#F0EDFF"
+GOLD = "#8064E8"
 
 
 class PriceCalculator:
